@@ -1,3 +1,4 @@
+
 import os
 from dotenv import load_dotenv
 
@@ -14,34 +15,41 @@ def load_list(variable_name):
     ]
 
 
-# Telegram
-TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+# Telegram settings
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 
-# Gemini API keys
+# Admin Telegram user ID
+ADMIN_USER_ID = os.getenv("ADMIN_USER_ID", "").strip()
+
+# Gemini settings
 GEMINI_API_KEYS = load_list("GEMINI_API_KEYS")
-
-# Gemini models
 GEMINI_MODELS = load_list("GEMINI_MODELS")
 
-# Webhook
-WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET")
+# Webhook settings
+WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET", "").strip()
 
-RENDER_EXTERNAL_URL = os.getenv("RENDER_EXTERNAL_URL")
+RENDER_EXTERNAL_URL = os.getenv(
+    "RENDER_EXTERNAL_URL", ""
+).strip()
 
 
-# التحقق من الإعدادات
+# Validate settings
 if not TELEGRAM_BOT_TOKEN:
-    raise ValueError("TELEGRAM_BOT_TOKEN غير موجود")
+    raise ValueError("TELEGRAM_BOT_TOKEN is missing")
+
+if not ADMIN_USER_ID.isdigit():
+    raise ValueError("ADMIN_USER_ID must be a numeric Telegram user ID")
 
 if not GEMINI_API_KEYS:
-    raise ValueError("لم يتم توفير أي Gemini API Key")
+    raise ValueError("No Gemini API keys configured")
 
 if not GEMINI_MODELS:
-    raise ValueError("لم يتم تحديد أي Gemini Model")
+    raise ValueError("No Gemini models configured")
 
 if not WEBHOOK_SECRET:
-    raise ValueError("WEBHOOK_SECRET غير موجود")
+    raise ValueError("WEBHOOK_SECRET is missing")
 
+if not (1 <= len(WEBHOOK_SECRET) <= 256):
+    raise ValueError("WEBHOOK_SECRET length is invalid")
 
-print(f"Loaded {len(GEMINI_API_KEYS)} Gemini API keys")
-print(f"Loaded {len(GEMINI_MODELS)} Gemini models")
+ADMIN_USER_ID = int(ADMIN_USER_ID)
